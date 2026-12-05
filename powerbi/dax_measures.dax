@@ -1,0 +1,94 @@
+// ============================================================================
+// LogiPulse BI - Enterprise DAX Measures for Supply Chain & Logistics Analysis
+// ============================================================================
+
+// --- 1. Volume & Spend KPIs ---
+Total Shipments = COUNTROWS(FactShipments)
+
+Total Freight Spend = SUM(FactShipments[TotalCostUsd])
+
+Base Shipping Spend = SUM(FactShipments[ShippingCostUsd])
+
+Total Fuel Surcharge = SUM(FactShipments[FuelSurchargeUsd])
+
+Avg Cost per Shipment = DIVIDE([Total Freight Spend], [Total Shipments], 0)
+
+Freight % of Order Value =
+DIVIDE(
+    [Total Freight Spend],
+    SUM(FactShipments[OrderValueUsd]),
+    0
+)
+
+// --- 2. Transportation Efficiency KPIs ---
+Total Weight (Kg) = SUM(FactShipments[WeightKg])
+
+Total Distance (Km) = SUM(FactShipments[DistanceKm])
+
+Avg Cost per Kg = DIVIDE([Total Freight Spend], [Total Weight (Kg)], 0)
+
+Avg Cost per Km = DIVIDE([Total Freight Spend], [Total Distance (Km)], 0)
+
+Avg Load Utilization % = AVERAGE(FactShipments[LoadUtilizationPct]) / 100
+
+Total CO2 Emissions (Tons) = DIVIDE(SUM(FactShipments[CO2Kg]), 1000, 0)
+
+// --- 3. Delivery Timelines & SLA Adherence ---
+On-Time Delivery % =
+DIVIDE(
+    SUM(FactShipments[OnTimeFlag]),
+    [Total Shipments],
+    0
+)
+
+OTIF % =
+DIVIDE(
+    SUM(FactShipments[OTIFFlag]),
+    [Total Shipments],
+    0
+)
+
+Avg Promised Transit Days = AVERAGE(FactShipments[PromisedTransitDays])
+
+Avg Actual Transit Days = AVERAGE(FactShipments[ActualTransitDays])
+
+Transit Variance (Days) = [Avg Actual Transit Days] - [Avg Promised Transit Days]
+
+Carrier SLA Variance =
+[On-Time Delivery %] - DIVIDE(AVERAGE(DimCarrier[TargetOTDPct]), 100, 0)
+
+// --- 4. Delay & Bottleneck Analysis ---
+Delayed Shipments =
+CALCULATE(
+    [Total Shipments],
+    FactShipments[DelayDays] > 0
+)
+
+Delay Rate % = DIVIDE([Delayed Shipments], [Total Shipments], 0)
+
+Avg Delay Days (Delayed Only) =
+CALCULATE(
+    AVERAGE(FactShipments[DelayDays]),
+    FactShipments[DelayDays] > 0
+)
+
+Delay Financial Impact = SUM(FactShipments[CustomsDelayCostUsd])
+
+// --- 5. Optimization Opportunity Benchmarks ---
+Short-Haul Air Spend (<1600km) =
+CALCULATE(
+    [Total Freight Spend],
+    FactShipments[TransportMode] = "Air",
+    FactShipments[DistanceKm] <= 1600
+)
+
+Est. Mode Shift Savings (48%) = [Short-Haul Air Spend (<1600km)] * 0.48
+
+Low Utilization Road Spend (<65%) =
+CALCULATE(
+    [Total Freight Spend],
+    FactShipments[TransportMode] = "Road",
+    FactShipments[LoadUtilizationPct] < 65
+)
+
+Est. Load Consolidation Savings (22%) = [Low Utilization Road Spend (<65%)] * 0.22

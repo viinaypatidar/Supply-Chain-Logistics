@@ -1,0 +1,12 @@
+{
+  "name": "logipulse-bi-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "description": "LogiPulse BI - Supply Chain & Logistics Performance Analysis",
+  "scripts": {
+    "install:all": "npm --prefix backend install && npm --prefix frontend install",
+    "build": "npm --prefix frontend install && npm --prefix frontend run build && npm --prefix backend install",
+    "start": "npm --prefix backend start",
+    "seed": "npm --prefix backend run seed"
+  }
+}
